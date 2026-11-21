@@ -167,6 +167,8 @@ def handle_vote(body: dict, iph: str) -> tuple[int, dict]:
     vote = {k: clean(v) for k, v in raw.items() if k in VOTE_KEYS}
     vote["comment"] = str(raw.get("comment", ""))[:2000]
     vote["name"] = str(raw.get("name", ""))[:60]
+    if vote.get("least") and vote.get("least") == vote.get("pref"):
+        vote["least"] = ""  # contradictory answer: keep the preference, drop the least-liked pick
     ratings = raw.get("ratings") if isinstance(raw.get("ratings"), dict) else {}
     vote["ratings"] = {str(k)[:20]: int(v) for k, v in list(ratings.items())[:10] if isinstance(v, (int, float)) and 1 <= v <= 5}
     missions = json.dumps(clean(body.get("missions") or [])[:20])

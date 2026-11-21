@@ -219,6 +219,7 @@ body[data-theme="nuit"] .card .acts button.main { color: #0b1220; }
 .qq > b small { font-weight: 500; color: var(--muted); }
 .choices { display: flex; flex-wrap: wrap; gap: 7px; }
 .choices label { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; cursor: pointer; background: var(--surf); }
+.choices label.off { opacity: .35; cursor: not-allowed; }
 .choices label:has(input:checked) { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); font-weight: 600; }
 .choices input { accent-color: var(--acc); margin: 0; }
 .scale { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; }
@@ -684,6 +685,12 @@ choiceGroup("q-pref", "pref", FORMATS.map(([id, n]) => [id, n]), true);
 choiceGroup("q-least", "least", FORMATS.map(([id, n]) => [id, n]).concat([["aucun", "Aucun"]]), false);
 choiceGroup("q-color", "color", THEMES.map(([id, n]) => [id, n]).concat([["egal", "Ça m'est égal"]]), false);
 choiceGroup("q-role", "role", ROLES, true);
+// The preferred format cannot also be the least liked one.
+function syncLeast() {
+    const pref = (form.querySelector('input[name="pref"]:checked') || {}).value;
+    form.querySelectorAll('input[name="least"]').forEach((i) => { const same = i.value === pref; i.disabled = same; if (same) i.checked = false; i.parentElement.classList.toggle("off", same); });
+}
+form.querySelectorAll('input[name="pref"]').forEach((i) => i.addEventListener("change", syncLeast));
 (function scale() {
     const h = document.getElementById("q-scale");
     STATEMENTS.forEach(([k, txt]) => { h.append(el("span", "", txt)); const d = el("div", "dots"); for (let i = 1; i <= 5; i++) { const l = el("label"); const inp = el("input"); inp.type = "radio"; inp.name = "r_" + k; inp.value = i; l.append(inp, String(i)); d.append(l); } h.append(d); });
@@ -695,6 +702,7 @@ function fillForm(v) {
     set("pref", v.pref); set("least", v.least); set("color", v.color); set("role", v.role);
     Object.entries(v.ratings || {}).forEach(([k, n]) => set("r_" + k, n));
     form.comment.value = v.comment || ""; form.elements.name.value = v.name || "";
+    syncLeast();
 }
 function readForm() {
     const val = (n) => (form.querySelector('input[name="' + n + '"]:checked') || {}).value || "";
